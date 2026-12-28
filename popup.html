@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Overleaf Comment Exporter</title>
+  <style>
+    :root {
+      --accent: #15803d;
+      --accent-hover: #166534;
+      --dark: #111827;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+
+      --green-bg: #dcfce7;
+      --green-text: #15803d;
+      --red-bg: #fee2e2;
+      --red-text: #b91c1c;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --blue-bg: #dbeafe;
+      --blue-text: #1e40af;
+    }
+
+    body {
+      width: 332px;
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badge-icon {
+      width: 32px;
+      height: 32px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 3px;
+    }
+
+    .badge-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--dark);
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .status-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .status-ready {
+      background: var(--green-bg);
+      color: var(--green-text);
+    }
+
+    .status-blocked {
+      background: var(--red-bg);
+      color: var(--red-text);
+    }
+
+    .status-working {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+    }
+
+    .status-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 12px;
+    }
+
+    .setting-row + .setting-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .setting-label {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .setting-subtext {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .format-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 12px;
+    }
+
+    .format-grid label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .reviewer-input {
+      width: 100%;
+      margin-top: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .reviewer-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    details.scope-box {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    details.scope-box summary {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    details.scope-box summary::before {
+      content: "▸ ";
+    }
+
+    details.scope-box[open] summary::before {
+      content: "▾ ";
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      flex: 1;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      padding: 9px 10px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--dark);
+      padding: 9px 10px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+    .btn-stop {
+      width: 100%;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+    }
+
+    .btn-stop:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .progress-box {
+      background: var(--blue-bg);
+      color: var(--blue-text);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      margin-bottom: 8px;
+    }
+
+    .result-card {
+      font-size: 11.5px;
+      line-height: 1.4;
+      user-select: text;
+    }
+
+    .result-ok {
+      border-color: #bbf7d0;
+    }
+
+    .result-err {
+      background: var(--red-bg);
+      border-color: #fecaca;
+      color: var(--red-text);
+    }
+
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .result-table td {
+      padding: 3px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-table td:last-child {
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .warn-list {
+      margin: 6px 0 0 0;
+      padding: 6px 8px 6px 20px;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="badge-icon"><img src="icons/icon48.png" alt="Overleaf"></div>
+    <div>
+      <div class="title">Overleaf Comment Exporter</div>
+      <div class="subtitle">Read-only local export (MD / JSON)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="status-header">
+      <span id="statusPill" class="status-pill status-working">CHECKING</span>
+      <span id="modeBadge" class="subtitle">GET-only</span>
+    </div>
+    <div id="statusDesc" class="status-desc">Inspecting active tab...</div>
+  </div>
+
+  <div class="card" id="optionsCard">
+    <div class="section-title">Include</div>
+    <label class="setting-row">
+      <span>
+        <div class="setting-label">Resolved comments</div>
+        <div class="setting-subtext">Also include threads marked resolved</div>
+      </span>
+      <input type="checkbox" id="optResolved">
+    </label>
+    <label class="setting-row">
+      <span>
+        <div class="setting-label">Tracked changes</div>
+        <div class="setting-subtext">Include insertions and deletions</div>
+      </span>
+      <input type="checkbox" id="optChanges">
+    </label>
+    <label class="setting-row">
+      <span>
+        <div class="setting-label">Surrounding LaTeX context</div>
+        <div class="setting-subtext">Include +-2 source lines around anchor</div>
+      </span>
+      <input type="checkbox" id="optContext" checked>
+    </label>
+
+    <details class="scope-box">
+      <summary>Narrow scope (optional)</summary>
+      <label class="setting-row">
+        <span>
+          <div class="setting-label">This file only</div>
+          <div class="setting-subtext">Only the .tex file open in the editor</div>
+        </span>
+        <input type="checkbox" id="optCurrentFile">
+      </label>
+      <input
+        type="search"
+        id="optReviewer"
+        class="reviewer-input"
+        placeholder="Filter by reviewer name or email..."
+      >
+    </details>
+  </div>
+
+  <div class="card" id="formatsCard">
+    <div class="section-title">Output Files</div>
+    <div class="format-grid">
+      <label><input type="checkbox" id="fmtMd" checked> Markdown (.md)</label>
+      <label><input type="checkbox" id="fmtJson" checked> JSON (.json)</label>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button id="exportBtn" class="btn-primary" disabled>Export Files</button>
+    <button id="copyMdBtn" class="btn-secondary" disabled>Copy MD</button>
+  </div>
+
+  <button id="stopBtn" class="btn-stop" hidden>Stop Export</button>
+  <div id="progressBox" class="progress-box" hidden></div>
+  <div id="resultCard" class="card result-card" hidden></div>
+
+  <div class="footer">
+    <span>Private local tool · No external calls</span>
+    <span>v1.0.0</span>
+  </div>
+
+  <script src="src/core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

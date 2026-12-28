@@ -1,46 +1,49 @@
-# Overleaf Comment Exporter
+# Overleaf Comment Exporter (Browser Extension)
 
-Extract all comments and highlighted text from any Overleaf project. Overleaf doesn't support exporting comments — this script does it via the browser console.
+Read-only browser extension for **Chrome, Edge, and Firefox (109+)** that exports Overleaf comments, replies, LaTeX context, and optional tracked changes to **Markdown (`.md`) and JSON (`.json`)** so you can work on them against your local IDE copy without giving any AI access to Overleaf.
 
-## What It Exports
+## Read-Only Guarantee
 
-- All **unresolved** comment threads (author, date, message)
-- All **highlighted text** that comments are attached to (in document order)
-- Downloads everything as a text file
+- Issues **only** same-origin `GET` requests inside your already signed-in Overleaf tab when you click **Export Files** or **Copy MD**.
+- Never sends `POST`, `PUT`, `PATCH`, or `DELETE` requests and never modifies Overleaf text or comment state.
+- Does not request `cookies`, `<all_urls>`, or external network permissions, and has no background service worker.
 
-## Usage
+## Features
 
-1. Open your Overleaf project in the browser
-2. Click the **Review** icon (speech bubble) in the toolbar to open the comments panel
-3. Press **F12** → click the **Console** tab
-4. If prompted, type `allow pasting` and press Enter
-5. Paste the script from `extract_comments.js` and press Enter
-6. A file called `overleaf_comments_export.txt` will download automatically
+- **Full comment threads:** Keeps every reply in chronological order with author, UTC timestamp, status (`open`/`resolved`), and thread ID.
+- **Exact LaTeX anchors:** Uses Overleaf's `/threads`, `/resolved-thread-ids`, `/ranges`, `/entities`, and BOM-preserving doc download endpoints to resolve exact file paths, 1-based line numbers, highlighted snippets, surrounding `±2` LaTeX lines, nearest section heading, and figure/table context in `\input`/`\include` reading order.
+- **Deleted-text anchor recovery:** Checks project history (`/changes`) when live commented text was deleted and flags approximate line numbers explicitly.
+- **DOM fallback:** Automatically falls back to an improved CodeMirror 6 DOM scan if Overleaf ever changes `/ranges`.
+- **Filters:** Optional toggles for resolved comments, tracked changes, current file only, and reviewer name/email filter.
+- **Outputs (saved directly to `Downloads/` with no subfolders):**
+  - `overleaf_comments_<project>_<YYYY-MM-DD_HH-MM>.md` — Reading-order review report with quoted LaTeX context, threaded replies, and bottom checklist.
+  - `overleaf_comments_<project>_<YYYY-MM-DD_HH-MM>.json` — Full structured export.
+- **Copy MD** button for one-click clipboard copy and **Stop Export** cancellation for large projects.
 
-## How It Works
+## Load Unpacked
 
-1. **Fetches comment threads** from Overleaf's internal API (`/project/{id}/threads`)
-2. **Filters** to only unresolved (active) comments
-3. **Auto-scrolls** through the entire document to find all highlighted text (class `.ol-cm-change-c`)
-4. **Deduplicates** and saves both lists to a downloadable file
+### Chrome / Brave
+1. Open `chrome://extensions/`
+2. Enable **Developer mode**
+3. Click **Load unpacked** and select this repository folder (`<cloned-repo-folder>`).
 
-The project ID is auto-detected from the browser URL — no configuration needed.
+### Microsoft Edge
+1. Open `edge://extensions/`
+2. Enable **Developer mode**
+3. Click **Load unpacked** and select this repository folder (`<cloned-repo-folder>`).
 
-## Limitations
+### Firefox
+1. Open `about:debugging#/runtime/this-firefox`
+2. Click **Load Temporary Add-on...**
+3. Select `manifest.json` inside this folder.
 
-- Requires an active Overleaf session (must be logged in)
-- Comments and highlighted texts are listed separately — Overleaf does not expose thread IDs in the editor DOM, so direct linking is not possible
-- Only works with Overleaf's Source Editor (CodeMirror 6)
-- Very short highlighted fragments may be missed during auto-scroll
+## Local Validation & Asset Regeneration
 
-## Output Format
+- Regenerate icons: `python3 scripts/generate_icons.py`
+- Syntax check: `node --check src/core.js && node --check src/extractor.js && node --check popup.js`
+- Run unit tests: `node --test tests/core.test.js`
 
-The exported file contains two sections:
+## Caveats
 
-**Comments section** lists each unresolved comment with author, timestamp, message, and thread ID.
-
-**Highlighted texts section** lists all commented text in document order.
-
-## License
-
-MIT
+- Overleaf's internal endpoints (`/threads`, `/resolved-thread-ids`, `/ranges`, `/entities`, `/Project/{id}/doc/{docId}/download`, `/changes`) are undocumented and may change in future Overleaf updates; if `/ranges` fails, the extension falls back to DOM scanning of the open editor.
+- Workflow ideas (such as reading-order `\input` traversal and BOM-preserving offsets) were inspired by the MIT-licensed `Mangluu/overleaf-comments-export` project and your original `qchi2023/overleaf-comment-extractor` script.
