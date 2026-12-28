@@ -15,9 +15,6 @@ Read-only browser extension for **Chrome, Edge, and Firefox (109+)** that export
 - **Deleted-text anchor recovery:** Checks project history (`/changes`) when live commented text was deleted and flags approximate line numbers explicitly.
 - **DOM fallback:** Automatically falls back to an improved CodeMirror 6 DOM scan if Overleaf ever changes `/ranges`.
 - **Filters:** Optional toggles for resolved comments, tracked changes, current file only, and reviewer name/email filter.
-- **Outputs (saved directly to `Downloads/` with no subfolders):**
-  - `overleaf_comments_<project>_<YYYY-MM-DD_HH-MM>.md` — Reading-order review report with quoted LaTeX context, threaded replies, and bottom checklist.
-  - `overleaf_comments_<project>_<YYYY-MM-DD_HH-MM>.json` — Full structured export.
 - **Copy MD** button for one-click clipboard copy and **Stop Export** cancellation for large projects.
 
 ## Load Unpacked
